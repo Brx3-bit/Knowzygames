@@ -1,15 +1,11 @@
 import { loadState, isDailyComplete } from './storage.js';
 import { initFirebase, lookupRoom } from './firebase.js';
-import * as ChronoSort from './games/chronosort.js';
-import * as Overbid from './games/overbid.js';
-import * as VectorLeap from './games/vectorleap.js';
-import * as SignalNoise from './games/signalnoise.js';
 
-const GAMES = {
-  chronosort: ChronoSort,
-  overbid: Overbid,
-  vectorleap: VectorLeap,
-  signalnoise: SignalNoise
+const GAME_LOADERS = {
+  chronosort: () => import('./games/chronosort.js'),
+  overbid: () => import('./games/overbid.js'),
+  vectorleap: () => import('./games/vectorleap.js'),
+  signalnoise: () => import('./games/signalnoise.js')
 };
 
 let activeCleanup = null;
@@ -23,14 +19,16 @@ const joinError = document.getElementById('join-error');
 
 export function showToast(msg) {
   const toast = document.getElementById('toast');
+  if (!toast) return;
   toast.textContent = msg;
   toast.classList.remove('hidden');
-  setTimeout(() => toast.classList.add('hidden'), 2600);
+  setTimeout(() => toast.classList.add('hidden'), 3200);
 }
 
 export function refreshHubUI() {
   const state = loadState();
-  document.getElementById('streak-count').textContent = state.streak || 0;
+  const streakEl = document.getElementById('streak-count');
+  if (streakEl) streakEl.textContent = state.streak || 0;
 
   ['chronosort', 'vectorleap', 'signalnoise'].forEach((id) => {
     const dot = document.getElementById(`status-${id}`);
@@ -51,49 +49,55 @@ export function navigateToHub() {
 }
 
 export async function launchGame(gameId, params = {}) {
-  const gameModule = GAMES[gameId];
-  if (!gameModule) return navigateToHub();
+  const loader = GAME_LOADERS[gameId];
+  if (!loader) return navigateToHub();
 
-  if (typeof activeCleanup === 'function') {
-    activeCleanup();
-    activeCleanup = null;
+  try {
+    const gameModule = await loader();
+
+    if (typeof activeCleanup === 'function') {
+      activeCleanup();
+      activeCleanup = null;
+    }
+
+    hubView.classList.add('hidden');
+    gameView.classList.remove('hidden');
+    gameViewport.innerHTML = '';
+
+    const url = new URL(window.location.href);
+    url.searchParams.set('game', gameId);
+    if (params.room) url.searchParams.set('room', params.room);
+    else url.searchParams.delete('room');
+    history.replaceState({}, '', url);
+
+    activeCleanup = await gameModule.mount(gameViewport, {
+      ...params,
+      onExit: navigateToHub,
+      onToast: showToast,
+      onDailyComplete: refreshHubUI
+    });
+  } catch (err) {
+    console.error(`Failed to launch ${gameId}:`, err);
+    showToast(`Error loading ${gameId}: ${err.message}`);
   }
-
-  hubView.classList.add('hidden');
-  gameView.classList.remove('hidden');
-  gameViewport.innerHTML = '';
-
-  const url = new URL(window.location.href);
-  url.searchParams.set('game', gameId);
-  if (params.room) url.searchParams.set('room', params.room);
-  else url.searchParams.delete('room');
-  history.replaceState({}, '', url);
-
-  // Mount the selected game and capture its cleanup callback
-  activeCleanup = await gameModule.mount(gameViewport, {
-    ...params,
-    onExit: navigateToHub,
-    onToast: showToast,
-    onDailyComplete: refreshHubUI
-  });
 }
 
 // Event Listeners
-document.getElementById('btn-home').addEventListener('click', navigateToHub);
+document.getElementById('btn-home')?.addEventListener('click', navigateToHub);
 
 document.querySelectorAll('.game-card').forEach((card) => {
   card.addEventListener('click', () => launchGame(card.dataset.game));
 });
 
-document.getElementById('btn-open-join').addEventListener('click', () => {
+document.getElementById('btn-open-join')?.addEventListener('click', () => {
   joinError.classList.add('hidden');
   roomInput.value = '';
   joinModal.showModal();
 });
 
-document.getElementById('btn-cancel-join').addEventListener('click', () => joinModal.close());
+document.getElementById('btn-cancel-join')?.addEventListener('click', () => joinModal.close());
 
-document.getElementById('btn-submit-join').addEventListener('click', async (e) => {
+document.getElementById('btn-submit-join')?.addEventListener('click', async (e) => {
   e.preventDefault();
   const code = roomInput.value.trim().toUpperCase();
   if (code.length !== 4) {
@@ -120,7 +124,7 @@ document.getElementById('btn-submit-join').addEventListener('click', async (e) =
 // Boot Sequence
 (async function init() {
   refreshHubUI();
-  initFirebase().catch(() => {}); // Non-blocking background auth
+  initFirebase().catch(() => {});
 
   const params = new URLSearchParams(window.location.search);
   const initialGame = params.get('game');
@@ -131,7 +135,7 @@ document.getElementById('btn-submit-join').addEventListener('click', async (e) =
     if (roomData) return launchGame(roomData.gameType, { room: initialRoom });
   }
 
-  if (initialGame && GAMES[initialGame]) {
+  if (initialGame && GAME_LOADERS[initialGame]) {
     launchGame(initialGame, { room: initialRoom });
   }
 })();
