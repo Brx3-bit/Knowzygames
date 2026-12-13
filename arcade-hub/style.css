@@ -378,3 +378,167 @@ body {
   background: rgba(16, 185, 129, 0.2);
   color: #6ee7b7;
 }
+
+/* --- Overbid Styles --- */
+.ob-wrapper {
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ob-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.ob-tag {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.06em;
+}
+
+.ob-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ob-sub {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.ob-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ob-field label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.ob-field input, .ob-p-input {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 600;
+  width: 100%;
+}
+
+.ob-mode-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 480px) {
+  .ob-mode-grid { grid-template-columns: 1fr; }
+}
+
+.ob-mode-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ob-mode-box p {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  flex: 1;
+}
+
+.ob-stack { display: flex; flex-direction: column; gap: 8px; }
+.ob-player-row { display: flex; gap: 8px; align-items: center; }
+.ob-del-p {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--danger);
+  width: 38px;
+  height: 42px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.ob-row-actions { display: flex; gap: 10px; }
+
+.ob-prompt {
+  font-size: 1.15rem;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.35;
+  padding: 8px 0;
+}
+
+.ob-code-banner {
+  font-size: 2.2rem;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  background: var(--bg);
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px dashed var(--border);
+}
+
+.ob-answer-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  text-align: center;
+}
+
+.ob-answer-num {
+  font-size: 1.65rem;
+  font-weight: 900;
+  color: var(--warning);
+  margin: 4px 0;
+}
+
+.ob-note { font-size: 0.82rem; color: var(--text-muted); }
+
+.ob-scoreboard { display: flex; flex-direction: column; gap: 8px; }
+
+.ob-score-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 10px 14px;
+  border-radius: 10px;
+}
+
+.ob-score-row.leader, .ob-score-row.status-win { border-color: var(--success); }
+.ob-score-row.status-bust, .ob-score-row.status-low { opacity: 0.7; }
+
+.ob-outcome-badge {
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--surface);
+}
