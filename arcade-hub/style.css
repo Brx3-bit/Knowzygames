@@ -542,3 +542,148 @@ body {
   border-radius: 6px;
   background: var(--surface);
 }
+
+/* --- VectorLeap Styles --- */
+.vl-wrapper {
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.vl-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.vl-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 20px;
+}
+
+.vl-endpoint {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.vl-endpoint.target { text-align: right; }
+.vl-ep-label { font-size: 0.7rem; font-weight: 800; color: var(--text-muted); letter-spacing: 0.08em; }
+.vl-endpoint strong { font-size: 1.2rem; letter-spacing: 0.04em; }
+.vl-endpoint.target strong { color: #a5b4fc; }
+.vl-arrow { color: var(--text-muted); font-size: 1.2rem; }
+
+.vl-chain {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vl-node {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px 14px;
+}
+
+.vl-node.heat-win { border-color: var(--success); background: rgba(16, 185, 129, 0.12); }
+.vl-node.heat-hot { border-color: var(--warning); }
+
+.vl-node-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.vl-step-num {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  background: var(--bg);
+  padding: 3px 7px;
+  border-radius: 6px;
+}
+
+.vl-link-tag {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.vl-heat-pill {
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: var(--bg);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.vl-input-card, .vl-end-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vl-input-card label {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.vl-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.vl-input-row input {
+  flex: 1;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 11px 12px;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.vl-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.vl-chip {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 5px 9px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.vl-chip:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.vl-end-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+}
