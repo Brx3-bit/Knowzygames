@@ -1,1 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Arcade & Party Hub</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Persistent Top Navigation -->
+  <header class="top-bar">
+    <button id="btn-home" class="brand-btn" aria-label="Back to Hub">
+      <span class="brand-icon">◈</span>
+      <span class="brand-name">PULSE ARCADE</span>
+    </button>
 
+    <div class="top-actions">
+      <button id="btn-open-join" class="pill-btn">Join Room</button>
+      <div class="streak-badge" title="Daily Streak">
+        🔥 <span id="streak-count">0</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main id="app-container">
+    <!-- VIEW 1: Game Selector Hub -->
+    <section id="hub-view" class="view active">
+      <div class="hub-header">
+        <h1>Daily Puzzles & Party Games</h1>
+        <p>Play solo dailies to keep your streak, or spin up an instant room code.</p>
+      </div>
+
+      <div class="game-grid">
+        <!-- Card 1: ChronoSort -->
+        <article class="game-card" data-game="chronosort">
+          <div class="card-top">
+            <span class="badge solo">SOLO DAILY</span>
+            <span class="status-dot" id="status-chronosort"></span>
+          </div>
+          <h2>ChronoSort</h2>
+          <p>Order 6 items by a hidden metric. Mastermind logic meets trivia.</p>
+          <button class="play-btn">Play Daily</button>
+        </article>
+
+        <!-- Card 2: Overbid -->
+        <article class="game-card" data-game="overbid">
+          <div class="card-top">
+            <span class="badge party">3–8 PLAYERS</span>
+          </div>
+          <h2>Overbid</h2>
+          <p>Secretly bid on absurd stats. Don't go over—and don't finish last.</p>
+          <button class="play-btn">Host / Pass & Play</button>
+        </article>
+
+        <!-- Card 3: VectorLeap -->
+        <article class="game-card" data-game="vectorleap">
+          <div class="card-top">
+            <span class="badge solo">SOLO DAILY</span>
+            <span class="status-dot" id="status-vectorleap"></span>
+          </div>
+          <h2>VectorLeap</h2>
+          <p>Bridge two unrelated words in 5 steps using semantic heat.</p>
+          <button class="play-btn">Play Daily</button>
+        </article>
+
+        <!-- Card 4: Signal & Noise -->
+        <article class="game-card" data-game="signalnoise">
+          <div class="card-top">
+            <span class="badge coop">2P LINK / SOLO</span>
+            <span class="status-dot" id="status-signalnoise"></span>
+          </div>
+          <h2>Signal & Noise</h2>
+          <p>Deduce safe tiles on a 5×5 grid using constrained row/column clues.</p>
+          <button class="play-btn">Play Now</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- VIEW 2: Active Game Viewport -->
+    <section id="game-view" class="view hidden">
+      <div id="game-viewport"></div>
+    </section>
+  </main>
+
+  <!-- Unified Join Room Modal -->
+  <dialog id="join-modal" class="modal">
+    <form method="dialog" class="modal-box">
+      <h3>Join Multiplayer Room</h3>
+      <p>Enter the 4-letter code for Overbid or Signal & Noise.</p>
+      <input 
+        type="text" 
+        id="room-code-input" 
+        maxlength="4" 
+        placeholder="ABCD" 
+        autocomplete="off" 
+        required 
+      />
+      <p id="join-error" class="error-text hidden"></p>
+      <div class="modal-actions">
+        <button type="button" id="btn-cancel-join" class="btn-secondary">Cancel</button>
+        <button type="submit" id="btn-submit-join" class="btn-primary">Join Game</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
