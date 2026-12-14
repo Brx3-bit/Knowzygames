@@ -4,7 +4,6 @@ import { getDailyPuzzle } from '../data/chronosort-puzzles.js';
 
 const MAX_ATTEMPTS = 4;
 
-// Deterministic shuffle so all players start with the exact same scrambled order each day
 function seededShuffle(items, seedStr) {
   const arr = [...items];
   let seed = 0;
@@ -15,7 +14,6 @@ function seededShuffle(items, seedStr) {
     const j = seed % (i + 1);
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
-  // Ensure initial scramble isn't accidentally already solved
   const isAlreadySolved = arr.every((item, idx) => item.id === items[idx].id);
   if (isAlreadySolved && arr.length > 1) {
     [arr[0], arr[1]] = [arr[1], arr[0]];
@@ -30,15 +28,15 @@ export function mount(container, { onExit, onToast, onDailyComplete }) {
     .sort((a, b) => a.value - b.value)
     .map((item) => item.id);
 
-  // Load or initialize saved state for today
   const savedAll = getGameData('chronosort') || {};
   let state = savedAll[dateKey] || {
     currentOrder: seededShuffle(puzzle.items, dateKey).map((i) => i.id),
-    guesses: [], // Array of { order: string[], exactMatches: number }
-    status: 'playing' // 'playing' | 'won' | 'lost'
+    guesses: [],
+    status: 'playing'
   };
 
   let selectedIndex = null;
+  let dragSourceIndex = null;
 
   function persist() {
     savedAll[dateKey] = state;
@@ -50,6 +48,18 @@ export function mount(container, { onExit, onToast, onDailyComplete }) {
     if (idxA < 0 || idxB < 0 || idxA >= state.currentOrder.length || idxB >= state.currentOrder.length) return;
     const next = [...state.currentOrder];
     [next[idxA], next[idxB]] = [next[idxB], next[idxA]];
+    state.currentOrder = next;
+    selectedIndex = null;
+    persist();
+    render();
+  }
+
+  function moveItem(fromIdx, toIdx) {
+    if (state.status !== 'playing') return;
+    if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0) return;
+    const next = [...state.currentOrder];
+    const [moved] = next.splice(fromIdx, 1);
+    next.splice(toIdx, 0, moved);
     state.currentOrder = next;
     selectedIndex = null;
     persist();
@@ -94,6 +104,59 @@ export function mount(container, { onExit, onToast, onDailyComplete }) {
     return `ChronoSort #${puzzle.dayNumber} — ${score}\n${rows.join('\n')}`;
   }
 
+  function setupTouchDrag(listEl) {
+    let touchDragIdx = null;
+    let activeRow = null;
+    let currentTargetIdx = null;
+
+    listEl.querySelectorAll('.cs-drag-handle').forEach((handle) => {
+      handle.addEventListener('touchstart', (e) => {
+        if (state.status !== 'playing') return;
+        e.preventDefault();
+        touchDragIdx = Number(handle.dataset.idx);
+        currentTargetIdx = touchDragIdx;
+        activeRow = handle.closest('.cs-item');
+        activeRow.classList.add('dragging');
+      }, { passive: false });
+
+      handle.addEventListener('touchmove', (e) => {
+        if (touchDragIdx === null) return;
+        e.preventDefault();
+        const touch = e.touches[0];
+        const rows = Array.from(listEl.querySelectorAll('.cs-item'));
+        rows.forEach((r) => r.classList.remove('drag-over'));
+
+        const hovered = rows.find((r) => {
+          const rect = r.getBoundingClientRect();
+          return touch.clientY >= rect.top && touch.clientY <= rect.bottom;
+        });
+
+        if (hovered) {
+          currentTargetIdx = Number(hovered.dataset.idx);
+          if (currentTargetIdx !== touchDragIdx) {
+            hovered.classList.add('drag-over');
+          }
+        }
+      }, { passive: false });
+
+      handle.addEventListener('touchend', () => {
+        if (touchDragIdx === null) return;
+        if (activeRow) activeRow.classList.remove('dragging');
+        listEl.querySelectorAll('.cs-item').forEach((r) => r.classList.remove('drag-over'));
+
+        const from = touchDragIdx;
+        const to = currentTargetIdx;
+        touchDragIdx = null;
+        activeRow = null;
+        currentTargetIdx = null;
+
+        if (to !== null && from !== to) {
+          moveItem(from, to);
+        }
+      });
+    });
+  }
+
   function render() {
     const itemMap = Object.fromEntries(puzzle.items.map((item) => [item.id, item]));
     const isOver = state.status !== 'playing';
@@ -112,18 +175,23 @@ export function mount(container, { onExit, onToast, onDailyComplete }) {
           <div class="cs-instructions">
             ${isOver 
               ? (state.status === 'won' ? '🎉 Locked in! Exact order revealed below.' : 'Out of attempts! Here is the true order:') 
-              : 'Tap two tiles to swap them, or use the arrows. Submit to see how many are in the exact right slot.'}
+              : 'Drag cards to reorder, tap two to swap, or use arrows. Submit to check exact slot matches.'}
           </div>
         </div>
 
         <div class="cs-bound-label">▲ ${puzzle.lowLabel}</div>
 
-        <div class="cs-list">
+        <div class="cs-list" id="cs-sortable-list">
           ${displayOrderIds.map((id, idx) => {
             const item = itemMap[id];
             const isSelected = selectedIndex === idx;
             return `
-              <div class="cs-item ${isSelected ? 'selected' : ''} ${isOver ? 'revealed' : ''}" data-idx="${idx}">
+              <div 
+                class="cs-item ${isSelected ? 'selected' : ''} ${isOver ? 'revealed' : ''}" 
+                data-idx="${idx}"
+                ${!isOver ? 'draggable="true"' : ''}
+              >
+                ${!isOver ? `<span class="cs-drag-handle" data-idx="${idx}" title="Drag to reorder">⋮⋮</span>` : ''}
                 <span class="cs-rank">${idx + 1}</span>
                 <span class="cs-name">${item.name}</span>
                 ${isOver 
@@ -167,12 +235,13 @@ export function mount(container, { onExit, onToast, onDailyComplete }) {
       </div>
     `;
 
-    // Wire events
     container.querySelector('#cs-back').addEventListener('click', onExit);
 
     if (!isOver) {
+      const listEl = container.querySelector('#cs-sortable-list');
       container.querySelector('#cs-submit').addEventListener('click', submitGuess);
 
+      // Arrow buttons
       container.querySelectorAll('.cs-arrow-btn').forEach((btn) => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -182,9 +251,47 @@ export function mount(container, { onExit, onToast, onDailyComplete }) {
         });
       });
 
+      // Desktop HTML5 Drag & Drop + Click-to-Swap
       container.querySelectorAll('.cs-item').forEach((row) => {
+        const idx = Number(row.dataset.idx);
+
+        row.addEventListener('dragstart', (e) => {
+          dragSourceIndex = idx;
+          row.classList.add('dragging');
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', String(idx));
+        });
+
+        row.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+          if (dragSourceIndex !== null && dragSourceIndex !== idx) {
+            row.classList.add('drag-over');
+          }
+        });
+
+        row.addEventListener('dragleave', () => {
+          row.classList.remove('drag-over');
+        });
+
+        row.addEventListener('drop', (e) => {
+          e.preventDefault();
+          row.classList.remove('drag-over');
+          const from = dragSourceIndex !== null ? dragSourceIndex : Number(e.dataTransfer.getData('text/plain'));
+          dragSourceIndex = null;
+          if (!Number.isNaN(from) && from !== idx) {
+            moveItem(from, idx);
+          }
+        });
+
+        row.addEventListener('dragend', () => {
+          dragSourceIndex = null;
+          container.querySelectorAll('.cs-item').forEach((r) => {
+            r.classList.remove('dragging', 'drag-over');
+          });
+        });
+
         row.addEventListener('click', () => {
-          const idx = Number(row.dataset.idx);
           if (selectedIndex === null) {
             selectedIndex = idx;
             render();
@@ -196,6 +303,9 @@ export function mount(container, { onExit, onToast, onDailyComplete }) {
           }
         });
       });
+
+      // Mobile Touch Drag via Grip Handle
+      setupTouchDrag(listEl);
     } else {
       container.querySelector('#cs-share').addEventListener('click', () => {
         shareResult({
