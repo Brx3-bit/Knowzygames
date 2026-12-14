@@ -36,7 +36,6 @@ export function mount(container, { onExit, onToast, onDailyComplete }) {
   };
 
   let selectedIndex = null;
-  let dragSourceIndex = null;
 
   function persist() {
     savedAll[dateKey] = state;
@@ -104,55 +103,111 @@ export function mount(container, { onExit, onToast, onDailyComplete }) {
     return `ChronoSort #${puzzle.dayNumber} — ${score}\n${rows.join('\n')}`;
   }
 
-  function setupTouchDrag(listEl) {
-    let touchDragIdx = null;
-    let activeRow = null;
-    let currentTargetIdx = null;
+  function setupLivePointerSort(listEl) {
+    const rows = Array.from(listEl.querySelectorAll('.cs-item'));
+    if (rows.length === 0) return;
 
-    listEl.querySelectorAll('.cs-drag-handle').forEach((handle) => {
-      handle.addEventListener('touchstart', (e) => {
+    rows.forEach((row, startIdx) => {
+      row.addEventListener('pointerdown', (e) => {
         if (state.status !== 'playing') return;
+        // Ignore clicks on the Up/Down arrow buttons
+        if (e.target.closest('.cs-arrow-btn')) return;
+        // Only primary mouse button or touch/pen
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+
         e.preventDefault();
-        touchDragIdx = Number(handle.dataset.idx);
-        currentTargetIdx = touchDragIdx;
-        activeRow = handle.closest('.cs-item');
-        activeRow.classList.add('dragging');
-      }, { passive: false });
+        row.setPointerCapture(e.pointerId);
 
-      handle.addEventListener('touchmove', (e) => {
-        if (touchDragIdx === null) return;
-        e.preventDefault();
-        const touch = e.touches[0];
-        const rows = Array.from(listEl.querySelectorAll('.cs-item'));
-        rows.forEach((r) => r.classList.remove('drag-over'));
+        const startY = e.clientY;
+        let currentTargetIdx = startIdx;
+        let hasDragged = false;
 
-        const hovered = rows.find((r) => {
-          const rect = r.getBoundingClientRect();
-          return touch.clientY >= rect.top && touch.clientY <= rect.bottom;
-        });
+        // Measure row stride (card height + gap)
+        const rects = rows.map((r) => r.getBoundingClientRect());
+        const stride = rects.length > 1 ? rects[1].top - rects[0].top : rects[0].height + 8;
 
-        if (hovered) {
-          currentTargetIdx = Number(hovered.dataset.idx);
-          if (currentTargetIdx !== touchDragIdx) {
-            hovered.classList.add('drag-over');
+        const onPointerMove = (moveEvent) => {
+          const deltaY = moveEvent.clientY - startY;
+
+          // Require 6px movement before entering drag mode so clean taps still trigger Tap-to-Swap
+          if (!hasDragged && Math.abs(deltaY) < 6) return;
+
+          if (!hasDragged) {
+            hasDragged = true;
+            selectedIndex = null;
+            row.classList.add('is-dragging');
+            rows.forEach((r) => {
+              r.classList.remove('selected');
+              if (r !== row) r.classList.add('is-shifting');
+            });
           }
-        }
-      }, { passive: false });
 
-      handle.addEventListener('touchend', () => {
-        if (touchDragIdx === null) return;
-        if (activeRow) activeRow.classList.remove('dragging');
-        listEl.querySelectorAll('.cs-item').forEach((r) => r.classList.remove('drag-over'));
+          // Move dragged card smoothly with pointer
+          row.style.transform = `translateY(${deltaY}px) scale(1.02)`;
 
-        const from = touchDragIdx;
-        const to = currentTargetIdx;
-        touchDragIdx = null;
-        activeRow = null;
-        currentTargetIdx = null;
+          // Determine target slot based on vertical shift
+          const rawShift = Math.round(deltaY / stride);
+          currentTargetIdx = Math.max(0, Math.min(rows.length - 1, startIdx + rawShift));
 
-        if (to !== null && from !== to) {
-          moveItem(from, to);
-        }
+          // Temporarily shift all other rows out of the way
+          rows.forEach((otherRow, idx) => {
+            if (idx === startIdx) {
+              const rankBadge = otherRow.querySelector('.cs-rank');
+              if (rankBadge) rankBadge.textContent = currentTargetIdx + 1;
+              return;
+            }
+
+            let offsetSlots = 0;
+            if (startIdx < currentTargetIdx && idx > startIdx && idx <= currentTargetIdx) {
+              offsetSlots = -1; // Slide up
+            } else if (startIdx > currentTargetIdx && idx >= currentTargetIdx && idx < startIdx) {
+              offsetSlots = 1; // Slide down
+            }
+
+            otherRow.style.transform = offsetSlots !== 0 ? `translateY(${offsetSlots * stride}px)` : '';
+            const rankBadge = otherRow.querySelector('.cs-rank');
+            if (rankBadge) rankBadge.textContent = idx + 1 + offsetSlots;
+          });
+        };
+
+        const finishInteraction = (cancelled = false) => {
+          row.removeEventListener('pointermove', onPointerMove);
+          row.removeEventListener('pointerup', onPointerUp);
+          row.removeEventListener('pointercancel', onPointerCancel);
+
+          if (!hasDragged) {
+            // Treat as a normal tap-to-swap selection
+            if (selectedIndex === null) {
+              selectedIndex = startIdx;
+              render();
+            } else if (selectedIndex === startIdx) {
+              selectedIndex = null;
+              render();
+            } else {
+              swapItems(selectedIndex, startIdx);
+            }
+            return;
+          }
+
+          // Reset temporary transforms before committing or snapping back
+          rows.forEach((r) => {
+            r.classList.remove('is-dragging', 'is-shifting');
+            r.style.transform = '';
+          });
+
+          if (!cancelled && currentTargetIdx !== startIdx) {
+            moveItem(startIdx, currentTargetIdx);
+          } else {
+            render();
+          }
+        };
+
+        const onPointerUp = () => finishInteraction(false);
+        const onPointerCancel = () => finishInteraction(true);
+
+        row.addEventListener('pointermove', onPointerMove);
+        row.addEventListener('pointerup', onPointerUp);
+        row.addEventListener('pointercancel', onPointerCancel);
       });
     });
   }
@@ -189,9 +244,8 @@ export function mount(container, { onExit, onToast, onDailyComplete }) {
               <div 
                 class="cs-item ${isSelected ? 'selected' : ''} ${isOver ? 'revealed' : ''}" 
                 data-idx="${idx}"
-                ${!isOver ? 'draggable="true"' : ''}
               >
-                ${!isOver ? `<span class="cs-drag-handle" data-idx="${idx}" title="Drag to reorder">⋮⋮</span>` : ''}
+                ${!isOver ? `<span class="cs-drag-handle" title="Drag to reorder">⋮⋮</span>` : ''}
                 <span class="cs-rank">${idx + 1}</span>
                 <span class="cs-name">${item.name}</span>
                 ${isOver 
@@ -241,7 +295,6 @@ export function mount(container, { onExit, onToast, onDailyComplete }) {
       const listEl = container.querySelector('#cs-sortable-list');
       container.querySelector('#cs-submit').addEventListener('click', submitGuess);
 
-      // Arrow buttons
       container.querySelectorAll('.cs-arrow-btn').forEach((btn) => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -251,61 +304,7 @@ export function mount(container, { onExit, onToast, onDailyComplete }) {
         });
       });
 
-      // Desktop HTML5 Drag & Drop + Click-to-Swap
-      container.querySelectorAll('.cs-item').forEach((row) => {
-        const idx = Number(row.dataset.idx);
-
-        row.addEventListener('dragstart', (e) => {
-          dragSourceIndex = idx;
-          row.classList.add('dragging');
-          e.dataTransfer.effectAllowed = 'move';
-          e.dataTransfer.setData('text/plain', String(idx));
-        });
-
-        row.addEventListener('dragover', (e) => {
-          e.preventDefault();
-          e.dataTransfer.dropEffect = 'move';
-          if (dragSourceIndex !== null && dragSourceIndex !== idx) {
-            row.classList.add('drag-over');
-          }
-        });
-
-        row.addEventListener('dragleave', () => {
-          row.classList.remove('drag-over');
-        });
-
-        row.addEventListener('drop', (e) => {
-          e.preventDefault();
-          row.classList.remove('drag-over');
-          const from = dragSourceIndex !== null ? dragSourceIndex : Number(e.dataTransfer.getData('text/plain'));
-          dragSourceIndex = null;
-          if (!Number.isNaN(from) && from !== idx) {
-            moveItem(from, idx);
-          }
-        });
-
-        row.addEventListener('dragend', () => {
-          dragSourceIndex = null;
-          container.querySelectorAll('.cs-item').forEach((r) => {
-            r.classList.remove('dragging', 'drag-over');
-          });
-        });
-
-        row.addEventListener('click', () => {
-          if (selectedIndex === null) {
-            selectedIndex = idx;
-            render();
-          } else if (selectedIndex === idx) {
-            selectedIndex = null;
-            render();
-          } else {
-            swapItems(selectedIndex, idx);
-          }
-        });
-      });
-
-      // Mobile Touch Drag via Grip Handle
-      setupTouchDrag(listEl);
+      setupLivePointerSort(listEl);
     } else {
       container.querySelector('#cs-share').addEventListener('click', () => {
         shareResult({
