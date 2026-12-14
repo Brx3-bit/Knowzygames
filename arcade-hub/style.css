@@ -789,12 +789,14 @@ body {
   gap: 10px;
 }
 
-/* --- ChronoSort Drag & Drop Enhancements --- */
-.cs-item[draggable="true"] {
+/* --- ChronoSort Live-Shift Drag Enhancements --- */
+.cs-item:not(.revealed) {
   cursor: grab;
+  touch-action: none;
+  position: relative;
 }
 
-.cs-item[draggable="true"]:active {
+.cs-item:not(.revealed):active {
   cursor: grabbing;
 }
 
@@ -803,19 +805,17 @@ body {
   font-size: 1rem;
   letter-spacing: -2px;
   padding: 4px 6px 4px 0;
-  cursor: grab;
-  touch-action: none;
   user-select: none;
 }
 
-.cs-item.dragging {
-  opacity: 0.45;
-  border-style: dashed;
-  border-color: var(--accent);
+.cs-item.is-shifting {
+  transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.cs-item.drag-over {
-  border-color: var(--warning);
-  background: rgba(245, 158, 11, 0.14);
-  transform: scale(1.015);
+.cs-item.is-dragging {
+  z-index: 15;
+  border-color: var(--accent);
+  background: var(--surface-hover);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  cursor: grabbing;
 }
