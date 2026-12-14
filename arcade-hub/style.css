@@ -788,3 +788,34 @@ body {
   display: flex;
   gap: 10px;
 }
+
+/* --- ChronoSort Drag & Drop Enhancements --- */
+.cs-item[draggable="true"] {
+  cursor: grab;
+}
+
+.cs-item[draggable="true"]:active {
+  cursor: grabbing;
+}
+
+.cs-drag-handle {
+  color: var(--text-muted);
+  font-size: 1rem;
+  letter-spacing: -2px;
+  padding: 4px 6px 4px 0;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.cs-item.dragging {
+  opacity: 0.45;
+  border-style: dashed;
+  border-color: var(--accent);
+}
+
+.cs-item.drag-over {
+  border-color: var(--warning);
+  background: rgba(245, 158, 11, 0.14);
+  transform: scale(1.015);
+}
