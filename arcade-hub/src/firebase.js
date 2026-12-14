@@ -6,12 +6,12 @@ import {
 
 // TODO: Replace with your Firebase Web App config
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "000000000000",
-  appId: "1:000000000000:web:000000000000"
+  apiKey: "AIzaSyBngPAgYSxB8RQc_zSa0smF_VYRm3UsES4",
+  authDomain: "games4group-8c4ae.firebaseapp.com",
+  projectId: "games4group-8c4ae",
+  storageBucket: "games4group-8c4ae.firebasestorage.app",
+  messagingSenderId: "687834932204",
+  appId: "1:687834932204:web:fe3607ba467163b21e16c9"
 };
 
 let app = null;
