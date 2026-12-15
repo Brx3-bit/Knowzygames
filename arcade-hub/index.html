@@ -78,6 +78,41 @@
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden"></div>
 
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-links">
+        <a href="https://www.edgeyourguess.com" target="_blank" rel="noopener noreferrer" class="footer-promo-link">
+          🎯 Also play <strong>Edge Your Guess</strong> ↗
+        </a>
+        <span class="footer-sep">•</span>
+        <button type="button" id="btn-privacy" class="footer-link-btn">Privacy Policy</button>
+      </div>
+      <p class="footer-copy">© 2026 Knowzy Games · Built for quick daily brain breaks.</p>
+    </div>
+  </footer>
+
+  <!-- Privacy Policy Modal -->
+  <div id="privacy-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="privacy-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="privacy-title">Privacy Policy</h2>
+        <button type="button" id="btn-close-privacy" class="modal-close-btn" aria-label="Close Privacy Policy">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-updated">Last updated: December 2026</p>
+        <p><strong>Knowzy Games</strong> respects your privacy. Here is how data is handled when you play:</p>
+        <ul>
+          <li><strong>Local Game Progress:</strong> Your daily puzzle streaks, attempt history, and game progress are saved locally in your browser via <code>localStorage</code> and never leave your device.</li>
+          <li><strong>No Account Required:</strong> We do not require sign-ups or collect names, email addresses, or personal identifiers to play.</li>
+          <li><strong>Analytics & Advertising:</strong> Third-party services (such as hosting analytics or Google AdSense, if enabled) may use standard cookies or device identifiers to measure site traffic and serve relevant ads.</li>
+          <li><strong>External Links:</strong> Our site links to sister games such as <a href="https://www.edgeyourguess.com" target="_blank" rel="noopener noreferrer">Edge Your Guess</a>, which operates under its own privacy policy.</li>
+        </ul>
+      </div>
+      <button type="button" id="btn-privacy-done" class="btn-primary" style="width:100%;">Got It</button>
+    </div>
+  </div>
+
   <script type="module" src="./src/app.js"></script>
 </body>
 </html>
