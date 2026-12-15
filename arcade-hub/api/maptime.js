@@ -1,51 +1,35 @@
 const MAP_POOL = [
   {
-    id: 'map_1689_world',
-    title: 'Amsterdam World Chart',
-    region: 'Global & European Maritime Trade',
-    clue: 'Late 17th-century chart showing early coastal mapping and sea lanes.',
-    year: 1689,
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/World_Map_1689.JPG/1280px-World_Map_1689.JPG'
-  },
-  {
     id: 'map_1812_hindoostan',
     title: 'Arrowsmith & Lewis South Asia Map',
     region: 'South Asia & Indian Subcontinent',
     clue: 'Early 19th-century regional survey before modern rail networks.',
     year: 1812,
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Map_of_Hindoostan_1812.jpg/1280px-Map_of_Hindoostan_1812.jpg'
+    imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hindoostanmap1812.jpg?width=1200'
   },
   {
-    id: 'map_1861_civil_war',
-    title: 'US Theater & Border Survey',
+    id: 'map_1861_civil_war_theater',
+    title: 'Civil War Theater & Territory Map',
     region: 'United States',
-    clue: 'Mid-19th-century American cartography around the outbreak of the Civil War.',
+    clue: 'Mid-19th-century American map showing Union and Confederate theater lines.',
     year: 1861,
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/US_Civil_War_map.jpg/1280px-US_Civil_War_map.jpg'
+    imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Civil_War,_1861-1862_LOC_91684691.jpg?width=1200'
   },
   {
-    id: 'map_1888_central_america',
-    title: 'Central America & Isthmus Chart',
-    region: 'Central America',
-    clue: 'Late-19th-century regional map from the era of canal debates.',
-    year: 1888,
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Central_America_1888.jpg/1280px-Central_America_1888.jpg'
-  },
-  {
-    id: 'map_1919_greater_us',
-    title: 'Historical-Geographical US Series',
+    id: 'map_1861_civil_war_states',
+    title: '1861 US Union & Secession Map',
     region: 'United States',
-    clue: 'Early 20th-century classroom & historical geography plate.',
-    year: 1919,
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Greater_United_States_1919.jpg/1280px-Greater_United_States_1919.jpg'
+    clue: 'Regional American border map from the opening year of the Civil War.',
+    year: 1861,
+    imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Map_of_American_Civil_War_in_1861.svg?width=1200'
   },
   {
-    id: 'map_1944_dday',
-    title: 'Western Europe Campaign Map',
+    id: 'map_1944_normandy',
+    title: 'Normandy Front Campaign Map',
     region: 'Western Europe',
-    clue: 'Mid-20th-century Allied military situation map from WWII.',
+    clue: 'Mid-20th-century Allied campaign map of northwestern France.',
     year: 1944,
-    imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Normandy_1944_map.jpg/1280px-Normandy_1944_map.jpg'
+    imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Map_of_the_Normandy_Front,_2_July_1944.jpg?width=1200'
   }
 ];
 
