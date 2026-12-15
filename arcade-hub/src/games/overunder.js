@@ -61,7 +61,11 @@ export async function mount(container, { onExit, onToast, onDailyComplete }) {
     try {
       const res = await fetch(`/api/overunder?date=${encodeURIComponent(targetDateKey)}`);
       if (!res.ok) throw new Error('API failed');
-      puzzle = await res.json();
+      const data = await res.json();
+      if (!Array.isArray(data.items) || data.items.length < 2) {
+        throw new Error('Invalid puzzle payload');
+      }
+      puzzle = data;
     } catch {
       puzzle = { ...FALLBACK_PUZZLE, dateKey: targetDateKey };
     }
