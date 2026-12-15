@@ -4,9 +4,10 @@ import { loadState, isDailyComplete } from './storage.js';
 const GAME_LOADERS = {
   chronosort: () => import('./games/chronosort.js'),
   overunder: () => import('./games/overunder.js')
+  huematch: () => import('./games/huematch.js')
 };
 
-const DAILY_GAME_IDS = ['chronosort', 'overunder'];
+const DAILY_GAME_IDS = ['chronosort', 'overunder', 'huematch'];
 
 let activeCleanup = null;
 
