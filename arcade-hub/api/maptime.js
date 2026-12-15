@@ -1,37 +1,41 @@
 const MAP_POOL = [
   {
     id: 'map_1812_hindoostan',
-    title: 'Arrowsmith & Lewis South Asia Map',
+    title: 'Arrowsmith & Lewis Regional Survey',
     region: 'South Asia & Indian Subcontinent',
-    clue: 'Early 19th-century regional survey before modern rail networks.',
+    clue: 'Early regional cartography mapping rivers, provinces, and coastal trade routes before modern rail lines.',
     year: 1812,
     imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hindoostanmap1812.jpg?width=1200'
   },
   {
     id: 'map_1861_civil_war_theater',
-    title: 'Civil War Theater & Territory Map',
+    title: 'US Theater & Border Survey',
     region: 'United States',
-    clue: 'Mid-19th-century American map showing Union and Confederate theater lines.',
+    clue: 'Mid-19th-century American campaign and territorial chart across eastern and western states.',
     year: 1861,
     imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Civil_War,_1861-1862_LOC_91684691.jpg?width=1200'
-  },
-  {
-    id: 'map_1861_civil_war_states',
-    title: '1861 US Union & Secession Map',
-    region: 'United States',
-    clue: 'Regional American border map from the opening year of the Civil War.',
-    year: 1861,
-    imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Map_of_American_Civil_War_in_1861.svg?width=1200'
   },
   {
     id: 'map_1944_normandy',
     title: 'Normandy Front Campaign Map',
     region: 'Western Europe',
-    clue: 'Mid-20th-century Allied campaign map of northwestern France.',
+    clue: 'Allied operational map of northwestern France showing coastal sectors and inland push lines.',
     year: 1944,
     imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Map_of_the_Normandy_Front,_2_July_1944.jpg?width=1200'
+  },
+  {
+    id: 'map_1775_boston',
+    title: 'Boston Harbor & Vicinity Chart',
+    region: 'New England',
+    clue: '18th-century coastal and harbor map of Boston, surrounding peninsulas, and islands.',
+    year: 1775,
+    imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Map_of_Boston_and_vicinity_1775.jpg?width=1200'
   }
 ];
+
+function sanitizeYearText(str) {
+  return String(str || '').replace(/\b(1[5-9]\d{2}|20\d{2})\b/g, 'the era').replace(/\s{2,}/g, ' ').trim();
+}
 
 function hashDate(dateKey) {
   let h = 2166136261;
@@ -44,12 +48,12 @@ function hashDate(dateKey) {
 
 async function generateRegionalYearFact({ region, mapTitle, year, targetYear }) {
   const apiKey = process.env.GEMINI_API_KEY;
-  const fallbackFact = `In ${year}, ${region} was shaped by major regional developments reflected around the era of "${mapTitle}" (${targetYear}).`;
+  const fallbackFact = `In ${year}, ${region} experienced major regional events around the period of "${mapTitle}" (${targetYear}).`;
 
   if (!apiKey) return fallbackFact;
 
   const promptText = [
-    `Write ONE concise, engaging historical trivia fact (1–2 sentences, max 45 words) specifically about the year ${year} in the geographic area of "${region}" (shown on the map "${mapTitle}").`,
+    `Write ONE concise, engaging historical trivia fact (1–2 sentences, max 45 words) specifically about the year ${year} in the geographic area of "${region}" (shown on "${mapTitle}").`,
     `Focus strictly on events, infrastructure, borders, culture, or milestones in that region during ${year}. Do not mention guessing, points, or game mechanics.`
   ].join('\n');
 
@@ -84,7 +88,7 @@ export default async function handler(req, res) {
       const year = Number(body.year);
       const targetYear = Number(body.targetYear) || year;
       const region = String(body.region || 'the mapped region').trim();
-      const mapTitle = String(body.mapTitle || 'Historical Map').trim();
+      const mapTitle = sanitizeYearText(body.mapTitle || 'Historical Map');
 
       if (!Number.isFinite(year)) {
         return res.status(400).json({ error: 'Valid year is required' });
@@ -118,7 +122,12 @@ export default async function handler(req, res) {
 
   for (let i = 0; i < 3 && pool.length > 0; i++) {
     const idx = (seed + i * 7) % pool.length;
-    rounds.push(pool[idx]);
+    const item = pool[idx];
+    rounds.push({
+      ...item,
+      title: sanitizeYearText(item.title),
+      clue: sanitizeYearText(item.clue)
+    });
     pool.splice(idx, 1);
   }
 
