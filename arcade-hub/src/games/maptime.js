@@ -13,23 +13,23 @@ const FALLBACK_PUZZLE = {
       region: 'South Asia & Indian Subcontinent',
       clue: 'Early 19th-century regional survey before modern rail networks.',
       year: 1812,
-      imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Map_of_Hindoostan_1812.jpg/1280px-Map_of_Hindoostan_1812.jpg'
+      imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Hindoostanmap1812.jpg?width=1200'
     },
     {
       id: 'fb_map_2',
-      title: 'US Theater & Border Survey',
+      title: 'Civil War Theater & Territory Map',
       region: 'United States',
-      clue: 'Mid-19th-century American cartography around the outbreak of the Civil War.',
+      clue: 'Mid-19th-century American map showing Union and Confederate theater lines.',
       year: 1861,
-      imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/US_Civil_War_map.jpg/1280px-US_Civil_War_map.jpg'
+      imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Civil_War,_1861-1862_LOC_91684691.jpg?width=1200'
     },
     {
       id: 'fb_map_3',
-      title: 'Western Europe Campaign Map',
+      title: 'Normandy Front Campaign Map',
       region: 'Western Europe',
-      clue: 'Mid-20th-century Allied military situation map from WWII.',
+      clue: 'Mid-20th-century Allied campaign map of northwestern France.',
       year: 1944,
-      imageUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Normandy_1944_map.jpg/1280px-Normandy_1944_map.jpg'
+      imageUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Map_of_the_Normandy_Front,_2_July_1944.jpg?width=1200'
     }
   ]
 };
