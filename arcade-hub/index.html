@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pulse Arcade — Daily Puzzles & Party Games</title>
+  <title>Pulse Arcade — Daily Puzzles</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -21,9 +21,6 @@
       </button>
 
       <div class="top-actions">
-        <button id="btn-open-join" class="pill-btn">
-          <span class="pill-dot"></span> Join Room
-        </button>
         <div class="streak-badge" title="Daily Streak">
           <span class="streak-flame">🔥</span>
           <span id="streak-count">0</span>
@@ -37,9 +34,9 @@
     <!-- VIEW 1: Game Selector Hub -->
     <section id="hub-view" class="view active">
       <div class="hub-header">
-        <div class="hub-eyebrow">DAILY CHALLENGE & PARTY SUITE</div>
-        <h1>Pick your game.</h1>
-        <p>Play solo dailies to build your streak, or launch an instant multiplayer room.</p>
+        <div class="hub-eyebrow">MINI GAME SANDBOX</div>
+        <h1>Daily Puzzles</h1>
+        <p>A growing collection of quick browser games. Play today's challenge to keep your streak alive.</p>
       </div>
 
       <div class="game-grid">
@@ -57,46 +54,17 @@
           <button class="play-btn">Play Daily <span class="btn-arrow">→</span></button>
         </article>
 
-        <!-- Card 2: Overbid -->
-        <article class="game-card card-overbid" data-game="overbid">
+        <!-- Placeholder Card for Future Games -->
+        <article class="game-card card-coming-soon" aria-disabled="true">
           <div class="card-top">
-            <span class="badge party">3–8 PLAYERS</span>
-            <span class="mode-tag">LIVE / PASS</span>
+            <span class="badge">IN THE LAB</span>
           </div>
           <div class="card-title-row">
-            <span class="game-glyph">⚖</span>
-            <h2>Overbid</h2>
+            <span class="game-glyph">＋</span>
+            <h2>Next Game</h2>
           </div>
-          <p>Secretly bid on absurd stats. Don't go over—and don't finish last.</p>
-          <button class="play-btn">Host / Pass & Play <span class="btn-arrow">→</span></button>
-        </article>
-
-        <!-- Card 3: VectorLeap -->
-        <article class="game-card card-vector" data-game="vectorleap">
-          <div class="card-top">
-            <span class="badge solo">SOLO DAILY</span>
-            <span class="status-dot" id="status-vectorleap" title="Daily Status"></span>
-          </div>
-          <div class="card-title-row">
-            <span class="game-glyph">⚡</span>
-            <h2>VectorLeap</h2>
-          </div>
-          <p>Bridge two unrelated words in 6 leaps using semantic heat.</p>
-          <button class="play-btn">Play Daily <span class="btn-arrow">→</span></button>
-        </article>
-
-        <!-- Card 4: Signal & Noise -->
-        <article class="game-card card-signal" data-game="signalnoise">
-          <div class="card-top">
-            <span class="badge coop">2P LINK / SOLO</span>
-            <span class="status-dot" id="status-signalnoise" title="Daily Status"></span>
-          </div>
-          <div class="card-title-row">
-            <span class="game-glyph">📡</span>
-            <h2>Signal & Noise</h2>
-          </div>
-          <p>Deduce safe tiles on a 5×5 grid using row and column transmissions.</p>
-          <button class="play-btn">Play Now <span class="btn-arrow">→</span></button>
+          <p>More original mini-games dropping here soon.</p>
+          <button class="btn-secondary" disabled style="opacity:0.5;cursor:default;">Coming Soon</button>
         </article>
       </div>
     </section>
@@ -106,28 +74,6 @@
       <div id="game-viewport"></div>
     </section>
   </main>
-
-  <!-- Unified Join Room Modal -->
-  <dialog id="join-modal" class="modal">
-    <form method="dialog" class="modal-box">
-      <div class="modal-eyebrow">MULTIPLAYER</div>
-      <h3>Join a Live Room</h3>
-      <p>Enter the 4-letter code for Overbid or Signal & Noise.</p>
-      <input 
-        type="text" 
-        id="room-code-input" 
-        maxlength="4" 
-        placeholder="ABCD" 
-        autocomplete="off" 
-        required 
-      />
-      <p id="join-error" class="error-text hidden"></p>
-      <div class="modal-actions">
-        <button type="button" id="btn-cancel-join" class="btn-secondary">Cancel</button>
-        <button type="submit" id="btn-submit-join" class="btn-primary">Join Game</button>
-      </div>
-    </form>
-  </dialog>
 
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden"></div>
