@@ -85,8 +85,6 @@ export async function mount(container, { onExit, onToast, onDailyComplete }) {
     selectedIndex = null;
   }
 
-  let selectedIndex = null;
-
   function persist() {
     savedAll[activeDateKey] = state;
     setGameData('chronosort', savedAll);
@@ -115,7 +113,7 @@ export async function mount(container, { onExit, onToast, onDailyComplete }) {
     render();
   }
 
-function submitGuess() {
+  function submitGuess() {
     if (state.status !== 'playing') return;
 
     let exactMatches = 0;
@@ -156,22 +154,22 @@ function submitGuess() {
   }
 
   function buildShareText() {
-      const score = state.status === 'won' ? `${state.guesses.length}/${MAX_ATTEMPTS}` : `X/${MAX_ATTEMPTS}`;
-      const rows = state.guesses.map((g) => {
-        const grid = g.order
-          .map((id, idx) => {
-            const correctIdx = correctOrderIds.indexOf(id);
-            const dist = Math.abs(correctIdx - idx);
-            if (dist === 0) return '🟩';
-            if (dist === 1) return '🟨';
-            return '⬛';
-          })
-          .join('');
-        return `${grid} (${g.exactMatches}/6)`;
-      });
-  
-      return `Knowzy Games — ChronoSort #${puzzle.dayNumber} (${score})\n${rows.join('\n')}`;
-    }
+    const score = state.status === 'won' ? `${state.guesses.length}/${MAX_ATTEMPTS}` : `X/${MAX_ATTEMPTS}`;
+    const rows = state.guesses.map((g) => {
+      const grid = g.order
+        .map((id, idx) => {
+          const correctIdx = correctOrderIds.indexOf(id);
+          const dist = Math.abs(correctIdx - idx);
+          if (dist === 0) return '🟩';
+          if (dist === 1) return '🟨';
+          return '⬛';
+        })
+        .join('');
+      return `${grid} (${g.exactMatches}/6)`;
+    });
+
+    return `Knowzy Games — ChronoSort #${puzzle.dayNumber} (${score})\n${rows.join('\n')}`;
+  }
 
   function setupLivePointerSort(listEl) {
     const rows = Array.from(listEl.querySelectorAll('.cs-item'));
@@ -180,9 +178,7 @@ function submitGuess() {
     rows.forEach((row, startIdx) => {
       row.addEventListener('pointerdown', (e) => {
         if (state.status !== 'playing') return;
-        // Ignore clicks on the Up/Down arrow buttons
         if (e.target.closest('.cs-arrow-btn')) return;
-        // Only primary mouse button or touch/pen
         if (e.pointerType === 'mouse' && e.button !== 0) return;
 
         e.preventDefault();
@@ -192,14 +188,12 @@ function submitGuess() {
         let currentTargetIdx = startIdx;
         let hasDragged = false;
 
-        // Measure row stride (card height + gap)
         const rects = rows.map((r) => r.getBoundingClientRect());
         const stride = rects.length > 1 ? rects[1].top - rects[0].top : rects[0].height + 8;
 
         const onPointerMove = (moveEvent) => {
           const deltaY = moveEvent.clientY - startY;
 
-          // Require 6px movement before entering drag mode so clean taps still trigger Tap-to-Swap
           if (!hasDragged && Math.abs(deltaY) < 6) return;
 
           if (!hasDragged) {
@@ -212,14 +206,11 @@ function submitGuess() {
             });
           }
 
-          // Move dragged card smoothly with pointer
           row.style.transform = `translateY(${deltaY}px) scale(1.02)`;
 
-          // Determine target slot based on vertical shift
           const rawShift = Math.round(deltaY / stride);
           currentTargetIdx = Math.max(0, Math.min(rows.length - 1, startIdx + rawShift));
 
-          // Temporarily shift all other rows out of the way
           rows.forEach((otherRow, idx) => {
             if (idx === startIdx) {
               const rankBadge = otherRow.querySelector('.cs-rank');
@@ -229,9 +220,9 @@ function submitGuess() {
 
             let offsetSlots = 0;
             if (startIdx < currentTargetIdx && idx > startIdx && idx <= currentTargetIdx) {
-              offsetSlots = -1; // Slide up
+              offsetSlots = -1;
             } else if (startIdx > currentTargetIdx && idx >= currentTargetIdx && idx < startIdx) {
-              offsetSlots = 1; // Slide down
+              offsetSlots = 1;
             }
 
             otherRow.style.transform = offsetSlots !== 0 ? `translateY(${offsetSlots * stride}px)` : '';
@@ -246,7 +237,6 @@ function submitGuess() {
           row.removeEventListener('pointercancel', onPointerCancel);
 
           if (!hasDragged) {
-            // Treat as a normal tap-to-swap selection
             if (selectedIndex === null) {
               selectedIndex = startIdx;
               render();
@@ -259,7 +249,6 @@ function submitGuess() {
             return;
           }
 
-          // Reset temporary transforms before committing or snapping back
           rows.forEach((r) => {
             r.classList.remove('is-dragging', 'is-shifting');
             r.style.transform = '';
@@ -282,7 +271,7 @@ function submitGuess() {
     });
   }
 
-function render() {
+  function render() {
     const itemMap = Object.fromEntries(puzzle.items.map((item) => [item.id, item]));
     const isOver = state.status !== 'playing';
     const displayOrderIds = isOver ? correctOrderIds : state.currentOrder;
