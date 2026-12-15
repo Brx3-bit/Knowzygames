@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'pulse_arcade_v1';
+const STORAGE_KEY = 'knowzy_games_v1';
 
 export function getTodayKey() {
   // Uses local calendar date YYYY-MM-DD
