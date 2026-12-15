@@ -3,7 +3,7 @@ import { loadState, isDailyComplete } from './storage.js';
 // Add future games right here:
 const GAME_LOADERS = {
   chronosort: () => import('./games/chronosort.js'),
-  overunder: () => import('./games/overunder.js')
+  overunder: () => import('./games/overunder.js'),
   huematch: () => import('./games/huematch.js')
 };
 
