@@ -1,20 +1,25 @@
 export async function shareResult({ title, text, gameId, onToast }) {
-  const url = `${window.location.origin}/?game=${gameId}`;
-  const fullText = `${text}\n${url}`;
+  const baseUrl = `${window.location.origin}${window.location.pathname}`;
+  const shareUrl = gameId ? `${baseUrl}?game=${encodeURIComponent(gameId)}` : baseUrl;
+  const fullMessage = `◈ ${text}\n${shareUrl}`;
 
   if (navigator.share) {
     try {
-      await navigator.share({ text: fullText });
+      await navigator.share({
+        title: title || 'Knowzy Games',
+        text: `◈ ${text}`,
+        url: shareUrl
+      });
       return;
     } catch (err) {
-      if (err.name === 'AbortError') return;
+      if (err?.name === 'AbortError') return;
     }
   }
 
   try {
-    await navigator.clipboard.writeText(fullText);
-    if (onToast) onToast('Result copied to clipboard!');
+    await navigator.clipboard.writeText(fullMessage);
+    if (onToast) onToast('Result & link copied to clipboard!');
   } catch {
-    if (onToast) onToast('Could not copy result.');
+    if (onToast) onToast('Unable to copy result automatically.');
   }
 }
