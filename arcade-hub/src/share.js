@@ -1,13 +1,13 @@
 export async function shareResult({ title, text, gameId, onToast }) {
   const url = `${window.location.origin}/?game=${gameId}`;
-  const fullText = `${title}\n${text}\n${url}`;
+  const fullText = `${text}\n${url}`;
 
   if (navigator.share) {
     try {
-      await navigator.share({ title, text: fullText });
+      await navigator.share({ text: fullText });
       return;
-    } catch {
-      // Fallback to clipboard if user cancels or share fails
+    } catch (err) {
+      if (err.name === 'AbortError') return;
     }
   }
 
@@ -15,6 +15,6 @@ export async function shareResult({ title, text, gameId, onToast }) {
     await navigator.clipboard.writeText(fullText);
     if (onToast) onToast('Result copied to clipboard!');
   } catch {
-    if (onToast) onToast('Unable to copy result.');
+    if (onToast) onToast('Could not copy result.');
   }
 }
