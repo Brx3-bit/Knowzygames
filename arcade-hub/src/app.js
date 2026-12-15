@@ -2,10 +2,11 @@ import { loadState, isDailyComplete } from './storage.js';
 
 // Add future games right here:
 const GAME_LOADERS = {
-  chronosort: () => import('./games/chronosort.js')
+  chronosort: () => import('./games/chronosort.js'),
+  overunder: () => import('./games/overunder.js')
 };
 
-const DAILY_GAME_IDS = ['chronosort'];
+const DAILY_GAME_IDS = ['chronosort', 'overunder'];
 
 let activeCleanup = null;
 
