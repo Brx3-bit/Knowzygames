@@ -4,6 +4,22 @@ import { getDailyPuzzle } from '../data/chronosort-puzzles.js';
 
 const MAX_ATTEMPTS = 4;
 
+function launchConfettiBurst() {
+  const colors = ['#FFD166', '#06D6A0', '#FF5A5F', '#38BDF8', '#FFFDF2'];
+  for (let i = 0; i < 34; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'kz-confetti';
+    piece.style.left = `${50 + (Math.random() - 0.5) * 30}%`;
+    piece.style.top = '42%';
+    piece.style.background = colors[i % colors.length];
+    piece.style.setProperty('--dx', `${(Math.random() - 0.5) * 360}px`);
+    piece.style.setProperty('--dy', `${(Math.random() - 0.2) * 340}px`);
+    piece.style.setProperty('--rot', `${(Math.random() - 0.5) * 720}deg`);
+    document.body.appendChild(piece);
+    setTimeout(() => piece.remove(), 1300);
+  }
+}
+
 function seededShuffle(items, seedStr) {
   const arr = [...items];
   let seed = 0;
@@ -65,7 +81,7 @@ export function mount(container, { onExit, onToast, onDailyComplete }) {
     render();
   }
 
-  function submitGuess() {
+function submitGuess() {
     if (state.status !== 'playing') return;
 
     let exactMatches = 0;
@@ -81,11 +97,19 @@ export function mount(container, { onExit, onToast, onDailyComplete }) {
     if (exactMatches === correctOrderIds.length) {
       state.status = 'won';
       markDailyComplete('chronosort', dateKey);
+      launchConfettiBurst();
       if (onDailyComplete) onDailyComplete();
     } else if (state.guesses.length >= MAX_ATTEMPTS) {
       state.status = 'lost';
       markDailyComplete('chronosort', dateKey);
       if (onDailyComplete) onDailyComplete();
+    } else if (onToast) {
+      const msg = exactMatches >= 4
+        ? `🔥 Hot! ${exactMatches}/6 in exact position!`
+        : exactMatches === 0
+          ? `😬 0/6 exact — shake it up!`
+          : `${exactMatches}/6 in the right slot!`;
+      onToast(msg);
     }
 
     selectedIndex = null;
