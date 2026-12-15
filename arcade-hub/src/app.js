@@ -139,3 +139,21 @@ document.getElementById('btn-submit-join')?.addEventListener('click', async (e) 
     launchGame(initialGame, { room: initialRoom });
   }
 })();
+
+const privacyModal = document.getElementById('privacy-modal');
+const openPrivacy = () => privacyModal?.classList.remove('hidden');
+const closePrivacy = () => privacyModal?.classList.add('hidden');
+
+document.getElementById('btn-privacy')?.addEventListener('click', openPrivacy);
+document.getElementById('btn-close-privacy')?.addEventListener('click', closePrivacy);
+document.getElementById('btn-privacy-done')?.addEventListener('click', closePrivacy);
+
+privacyModal?.addEventListener('click', (e) => {
+  if (e.target === privacyModal) closePrivacy();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && privacyModal && !privacyModal.classList.contains('hidden')) {
+    closePrivacy();
+  }
+});
