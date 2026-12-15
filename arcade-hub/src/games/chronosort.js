@@ -118,14 +118,22 @@ function submitGuess() {
   }
 
   function buildShareText() {
-    const score = state.status === 'won' ? `${state.guesses.length}/${MAX_ATTEMPTS}` : `X/${MAX_ATTEMPTS}`;
-    const rows = state.guesses.map((g, i) => {
-      const green = '🟩'.repeat(g.exactMatches);
-      const gray = '⬛'.repeat(correctOrderIds.length - g.exactMatches);
-      return `Attempt ${i + 1}: ${green}${gray} (${g.exactMatches}/6)`;
-    });
-    return `ChronoSort #${puzzle.dayNumber} — ${score}\n${rows.join('\n')}`;
-  }
+      const score = state.status === 'won' ? `${state.guesses.length}/${MAX_ATTEMPTS}` : `X/${MAX_ATTEMPTS}`;
+      const rows = state.guesses.map((g) => {
+        const grid = g.order
+          .map((id, idx) => {
+            const correctIdx = correctOrderIds.indexOf(id);
+            const dist = Math.abs(correctIdx - idx);
+            if (dist === 0) return '🟩';
+            if (dist === 1) return '🟨';
+            return '⬛';
+          })
+          .join('');
+        return `${grid} (${g.exactMatches}/6)`;
+      });
+  
+      return `Knowzy Games — ChronoSort #${puzzle.dayNumber} (${score})\n${rows.join('\n')}`;
+    }
 
   function setupLivePointerSort(listEl) {
     const rows = Array.from(listEl.querySelectorAll('.cs-item'));
