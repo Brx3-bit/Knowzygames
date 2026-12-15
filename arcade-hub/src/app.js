@@ -1,21 +1,17 @@
 import { loadState, isDailyComplete } from './storage.js';
-import { initFirebase, lookupRoom } from './firebase.js';
 
+// Add future games right here:
 const GAME_LOADERS = {
-  chronosort: () => import('./games/chronosort.js'),
-  overbid: () => import('./games/overbid.js'),
-  vectorleap: () => import('./games/vectorleap.js'),
-  signalnoise: () => import('./games/signalnoise.js')
+  chronosort: () => import('./games/chronosort.js')
 };
+
+const DAILY_GAME_IDS = ['chronosort'];
 
 let activeCleanup = null;
 
 const hubView = document.getElementById('hub-view');
 const gameView = document.getElementById('game-view');
 const gameViewport = document.getElementById('game-viewport');
-const joinModal = document.getElementById('join-modal');
-const roomInput = document.getElementById('room-code-input');
-const joinError = document.getElementById('join-error');
 
 export function showToast(msg) {
   const toast = document.getElementById('toast');
@@ -30,7 +26,7 @@ export function refreshHubUI() {
   const streakEl = document.getElementById('streak-count');
   if (streakEl) streakEl.textContent = state.streak || 0;
 
-  ['chronosort', 'vectorleap', 'signalnoise'].forEach((id) => {
+  DAILY_GAME_IDS.forEach((id) => {
     const dot = document.getElementById(`status-${id}`);
     if (dot) dot.classList.toggle('completed', isDailyComplete(id));
   });
@@ -48,9 +44,9 @@ export function navigateToHub() {
   refreshHubUI();
 }
 
-export async function launchGame(gameId, params = {}) {
+export async function launchGame(gameId) {
   const loader = GAME_LOADERS[gameId];
-  if (!loader) return navigateToHub();
+  if (!loader) return;
 
   try {
     const gameModule = await loader();
@@ -66,12 +62,9 @@ export async function launchGame(gameId, params = {}) {
 
     const url = new URL(window.location.href);
     url.searchParams.set('game', gameId);
-    if (params.room) url.searchParams.set('room', params.room);
-    else url.searchParams.delete('room');
     history.replaceState({}, '', url);
 
     activeCleanup = await gameModule.mount(gameViewport, {
-      ...params,
       onExit: navigateToHub,
       onToast: showToast,
       onDailyComplete: refreshHubUI
@@ -82,64 +75,14 @@ export async function launchGame(gameId, params = {}) {
   }
 }
 
-// Event Listeners
+// Hub & Game Card Listeners
 document.getElementById('btn-home')?.addEventListener('click', navigateToHub);
 
-document.querySelectorAll('.game-card').forEach((card) => {
+document.querySelectorAll('.game-card[data-game]').forEach((card) => {
   card.addEventListener('click', () => launchGame(card.dataset.game));
 });
 
-document.getElementById('btn-open-join')?.addEventListener('click', () => {
-  joinError.classList.add('hidden');
-  roomInput.value = '';
-  joinModal.showModal();
-});
-
-document.getElementById('btn-cancel-join')?.addEventListener('click', () => joinModal.close());
-
-document.getElementById('btn-submit-join')?.addEventListener('click', async (e) => {
-  e.preventDefault();
-  const code = roomInput.value.trim().toUpperCase();
-  if (code.length !== 4) {
-    joinError.textContent = 'Please enter a 4-letter room code.';
-    joinError.classList.remove('hidden');
-    return;
-  }
-
-  try {
-    const roomData = await lookupRoom(code);
-    if (!roomData) {
-      joinError.textContent = 'Room not found. Check the code and try again.';
-      joinError.classList.remove('hidden');
-      return;
-    }
-    joinModal.close();
-    launchGame(roomData.gameType, { room: code });
-  } catch (err) {
-    joinError.textContent = err.message;
-    joinError.classList.remove('hidden');
-  }
-});
-
-// Boot Sequence
-(async function init() {
-  refreshHubUI();
-  initFirebase().catch(() => {});
-
-  const params = new URLSearchParams(window.location.search);
-  const initialGame = params.get('game');
-  const initialRoom = params.get('room');
-
-  if (initialRoom && !initialGame) {
-    const roomData = await lookupRoom(initialRoom).catch(() => null);
-    if (roomData) return launchGame(roomData.gameType, { room: initialRoom });
-  }
-
-  if (initialGame && GAME_LOADERS[initialGame]) {
-    launchGame(initialGame, { room: initialRoom });
-  }
-})();
-
+// Privacy Policy Modal
 const privacyModal = document.getElementById('privacy-modal');
 const openPrivacy = () => privacyModal?.classList.remove('hidden');
 const closePrivacy = () => privacyModal?.classList.add('hidden');
@@ -157,3 +100,13 @@ document.addEventListener('keydown', (e) => {
     closePrivacy();
   }
 });
+
+// Boot Sequence
+(function init() {
+  refreshHubUI();
+  const params = new URLSearchParams(window.location.search);
+  const initialGame = params.get('game');
+  if (initialGame && GAME_LOADERS[initialGame]) {
+    launchGame(initialGame);
+  }
+})();
