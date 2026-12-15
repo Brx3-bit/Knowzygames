@@ -4,6 +4,13 @@ import { getDailyPuzzle } from '../data/chronosort-puzzles.js';
 
 const MAX_ATTEMPTS = 4;
 
+function getYesterdayKey(todayKey) {
+  const [y, m, d] = todayKey.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  dt.setUTCDate(dt.getUTCDate() - 1);
+  return dt.toISOString().slice(0, 10);
+}
+
 function launchConfettiBurst() {
   const colors = ['#FFD166', '#06D6A0', '#FF5A5F', '#38BDF8', '#FFFDF2'];
   for (let i = 0; i < 34; i++) {
@@ -37,24 +44,51 @@ function seededShuffle(items, seedStr) {
   return arr;
 }
 
-export function mount(container, { onExit, onToast, onDailyComplete }) {
-  const dateKey = getTodayKey();
-  const puzzle = getDailyPuzzle(dateKey);
-  const correctOrderIds = [...puzzle.items]
-    .sort((a, b) => a.value - b.value)
-    .map((item) => item.id);
+export async function mount(container, { onExit, onToast, onDailyComplete }) {
+  const todayKey = getTodayKey();
+  const yesterdayKey = getYesterdayKey(todayKey);
+  let activeDateKey = todayKey;
 
   const savedAll = getGameData('chronosort') || {};
-  let state = savedAll[dateKey] || {
-    currentOrder: seededShuffle(puzzle.items, dateKey).map((i) => i.id),
-    guesses: [],
-    status: 'playing'
-  };
+  let puzzle = null;
+  let correctOrderIds = [];
+  let state = null;
+  let selectedIndex = null;
+
+  async function loadPuzzleForDate(targetDateKey) {
+    container.innerHTML = `
+      <div class="cs-wrapper">
+        <div class="cs-prompt-card">
+          <div class="cs-prompt-title">Loading ${targetDateKey === todayKey ? "today's" : "yesterday's"} ChronoSort...</div>
+          <div class="cs-instructions">Fetching puzzle for ${targetDateKey}</div>
+        </div>
+      </div>
+    `;
+
+    try {
+      const res = await fetch(`/api/chronosort?date=${encodeURIComponent(targetDateKey)}`);
+      if (!res.ok) throw new Error('API request failed');
+      puzzle = await res.json();
+    } catch {
+      puzzle = getDailyPuzzle(targetDateKey);
+    }
+
+    correctOrderIds = [...puzzle.items]
+      .sort((a, b) => a.value - b.value)
+      .map((item) => item.id);
+
+    state = savedAll[targetDateKey] || {
+      currentOrder: seededShuffle(puzzle.items, targetDateKey).map((i) => i.id),
+      guesses: [],
+      status: 'playing'
+    };
+    selectedIndex = null;
+  }
 
   let selectedIndex = null;
 
   function persist() {
-    savedAll[dateKey] = state;
+    savedAll[activeDateKey] = state;
     setGameData('chronosort', savedAll);
   }
 
@@ -96,13 +130,17 @@ function submitGuess() {
 
     if (exactMatches === correctOrderIds.length) {
       state.status = 'won';
-      markDailyComplete('chronosort', dateKey);
+      if (activeDateKey === todayKey) {
+        markDailyComplete('chronosort', todayKey);
+        if (onDailyComplete) onDailyComplete();
+      }
       launchConfettiBurst();
-      if (onDailyComplete) onDailyComplete();
     } else if (state.guesses.length >= MAX_ATTEMPTS) {
       state.status = 'lost';
-      markDailyComplete('chronosort', dateKey);
-      if (onDailyComplete) onDailyComplete();
+      if (activeDateKey === todayKey) {
+        markDailyComplete('chronosort', todayKey);
+        if (onDailyComplete) onDailyComplete();
+      }
     } else if (onToast) {
       const msg = exactMatches >= 4
         ? `🔥 Hot! ${exactMatches}/6 in exact position!`
@@ -244,25 +282,31 @@ function submitGuess() {
     });
   }
 
-  function render() {
+function render() {
     const itemMap = Object.fromEntries(puzzle.items.map((item) => [item.id, item]));
     const isOver = state.status !== 'playing';
     const displayOrderIds = isOver ? correctOrderIds : state.currentOrder;
+    const isYesterday = activeDateKey === yesterdayKey;
 
     container.innerHTML = `
       <div class="cs-wrapper">
         <div class="cs-header">
           <button id="cs-back" class="btn-secondary" style="padding:6px 12px;font-size:0.85rem;">← Hub</button>
-          <span class="cs-day">Daily #${puzzle.dayNumber}</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button id="cs-tab-today" class="btn-secondary" style="padding:5px 10px;font-size:0.78rem;${!isYesterday ? 'background:var(--yellow);' : ''}">Today</button>
+            <button id="cs-tab-yesterday" class="btn-secondary" style="padding:5px 10px;font-size:0.78rem;${isYesterday ? 'background:var(--yellow);' : ''}">Yesterday</button>
+          </div>
           <span class="cs-attempts">Attempts: <strong>${state.guesses.length} / ${MAX_ATTEMPTS}</strong></span>
         </div>
 
         <div class="cs-prompt-card">
           <div class="cs-prompt-title">${puzzle.prompt}</div>
           <div class="cs-instructions">
-            ${isOver 
-              ? (state.status === 'won' ? '🎉 Locked in! Exact order revealed below.' : 'Out of attempts! Here is the true order:') 
-              : 'Drag cards to reorder, tap two to swap, or use arrows. Submit to check exact slot matches.'}
+            ${isOver
+              ? (state.status === 'won'
+                  ? `🎉 Locked in (${isYesterday ? "Yesterday's" : "Today's"} #${puzzle.dayNumber})! Exact order revealed below.`
+                  : `Out of attempts (${isYesterday ? "Yesterday's" : "Today's"} #${puzzle.dayNumber})! Here is the true order:`)
+              : `${isYesterday ? "Playing Yesterday's puzzle · " : ''}Drag cards to reorder, tap two to swap, or use arrows. Submit to check exact slot matches.`}
           </div>
         </div>
 
@@ -273,14 +317,14 @@ function submitGuess() {
             const item = itemMap[id];
             const isSelected = selectedIndex === idx;
             return `
-              <div 
-                class="cs-item ${isSelected ? 'selected' : ''} ${isOver ? 'revealed' : ''}" 
+              <div
+                class="cs-item ${isSelected ? 'selected' : ''} ${isOver ? 'revealed' : ''}"
                 data-idx="${idx}"
               >
                 ${!isOver ? `<span class="cs-drag-handle" title="Drag to reorder">⋮⋮</span>` : ''}
                 <span class="cs-rank">${idx + 1}</span>
                 <span class="cs-name">${item.name}</span>
-                ${isOver 
+                ${isOver
                   ? `<span class="cs-val-badge">${item.displayValue}</span>`
                   : `<div class="cs-arrows">
                       <button class="cs-arrow-btn" data-dir="-1" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''} aria-label="Move up">▲</button>
@@ -322,6 +366,18 @@ function submitGuess() {
     `;
 
     container.querySelector('#cs-back').addEventListener('click', onExit);
+    container.querySelector('#cs-tab-today').addEventListener('click', async () => {
+      if (activeDateKey === todayKey) return;
+      activeDateKey = todayKey;
+      await loadPuzzleForDate(activeDateKey);
+      render();
+    });
+    container.querySelector('#cs-tab-yesterday').addEventListener('click', async () => {
+      if (activeDateKey === yesterdayKey) return;
+      activeDateKey = yesterdayKey;
+      await loadPuzzleForDate(activeDateKey);
+      render();
+    });
 
     if (!isOver) {
       const listEl = container.querySelector('#cs-sortable-list');
@@ -350,6 +406,7 @@ function submitGuess() {
     }
   }
 
+  await loadPuzzleForDate(activeDateKey);
   render();
   return () => {};
 }
