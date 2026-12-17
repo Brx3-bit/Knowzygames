@@ -1,15 +1,54 @@
 import { getTodayKey, getGameData, setGameData, markDailyComplete } from '../storage.js';
 import { shareResult } from '../share.js';
 
-const FALLBACK_PUZZLE = {
-  dayNumber: 1,
-  title: 'Everyday Palette',
-  rounds: [
-    { id: 'fb_1', item: 'Ripe Strawberry', hint: 'Bright red berry', hex: '#D92B2B' },
-    { id: 'fb_2', item: 'School Bus', hint: 'Classic national school bus gloss', hex: '#F5B800' },
-    { id: 'fb_3', item: 'Tennis Ball', hint: 'Optic yellow-green felt', hex: '#C8E62E' }
-  ]
-};
+const COLOR_POOL = [
+  { id: 'hm_1', item: 'Ripe Strawberry', hint: 'Bright red berry', hex: '#D92B2B' },
+  { id: 'hm_2', item: 'School Bus', hint: 'Classic national school bus gloss', hex: '#F5B800' },
+  { id: 'hm_3', item: 'Tennis Ball', hint: 'Optic yellow-green felt', hex: '#C8E62E' },
+  { id: 'hm_4', item: 'Blueberry', hint: 'Deep dusty indigo-blue skin', hex: '#4A5D9E' },
+  { id: 'hm_5', item: 'Matcha Latte', hint: 'Earthy whisked green tea', hex: '#8FB359' },
+  { id: 'hm_6', item: 'Terracotta Pot', hint: 'Warm baked clay orange-brown', hex: '#C86442' },
+  { id: 'hm_7', item: 'Royal Amethyst', hint: 'Rich violet-purple gem tone', hex: '#7E3AF2' },
+  { id: 'hm_8', item: 'Seafoam Glass', hint: 'Soft coastal aqua-green', hex: '#6EC6B8' },
+  { id: 'hm_9', item: 'Cinnamon Stick', hint: 'Warm spiced russet bark', hex: '#9A4E2A' },
+  { id: 'hm_10', item: 'Flamingo Feather', hint: 'Vivid coral-pink plumage', hex: '#FF6F91' },
+  { id: 'hm_11', item: 'Midnight Denim', hint: 'Dark indigo workwear twill', hex: '#233554' },
+  { id: 'hm_12', item: 'Lemon Zest', hint: 'Bright citrus yellow rind', hex: '#FACC15' }
+];
+
+function hashDate(dateKey) {
+  let h = 2166136261;
+  for (let i = 0; i < dateKey.length; i++) {
+    h ^= dateKey.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h >>> 0);
+}
+
+function getDayNumber(dateKey) {
+  const epoch = Date.UTC(2024, 7, 8);
+  const [y, m, d] = dateKey.split('-').map(Number);
+  const current = Date.UTC(y, m - 1, d);
+  return Math.max(1, Math.floor((current - epoch) / 86400000) + 1);
+}
+
+function buildDailyFallbackPuzzle(dateKey) {
+  const pool = [...COLOR_POOL];
+  let seed = hashDate(`huematch:${dateKey}`);
+  const rounds = [];
+  for (let i = 0; i < 3 && pool.length > 0; i++) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const idx = seed % pool.length;
+    rounds.push(pool[idx]);
+    pool.splice(idx, 1);
+  }
+  return {
+    dayNumber: getDayNumber(dateKey),
+    dateKey,
+    title: 'Everyday Palette',
+    rounds
+  };
+}
 
 function getYesterdayKey(todayKey) {
   const [y, m, d] = todayKey.split('-').map(Number);
@@ -133,7 +172,7 @@ export async function mount(container, { onExit, onToast, onDailyComplete }) {
       }
       puzzle = data;
     } catch {
-      puzzle = { ...FALLBACK_PUZZLE, dateKey: targetDateKey };
+      puzzle = buildDailyFallbackPuzzle(targetDateKey);
     }
 
     state = savedAll[targetDateKey] || {
