@@ -30,7 +30,10 @@ export function refreshHubUI() {
 
   DAILY_GAME_IDS.forEach((id) => {
     const dot = document.getElementById(`status-${id}`);
-    if (dot) dot.classList.toggle('completed', isDailyComplete(id));
+    if (dot) {
+      dot.innerHTML = '';
+      dot.classList.toggle('completed', isDailyComplete(id));
+    }
   });
 }
 
