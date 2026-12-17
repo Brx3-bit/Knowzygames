@@ -108,63 +108,95 @@ function initMobileCarousel() {
 
   const allCards = Array.from(grid.querySelectorAll('.game-card'));
 
-  const centerOnCard = (card, instant = false) => {
-    const prevBehavior = grid.style.scrollBehavior;
-    if (instant) grid.style.scrollBehavior = 'auto';
-    grid.scrollLeft = card.offsetLeft - (grid.clientWidth - card.offsetWidth) / 2;
-    if (instant) {
-      void grid.offsetWidth;
-      grid.style.scrollBehavior = prevBehavior;
-    }
+  // Cache card geometry so scroll frames never force layout reflows
+  let metrics = [];
+  const measure = () => {
+    const viewCenterOffset = grid.clientWidth / 2;
+    metrics = allCards.map((card) => {
+      card.style.transition = 'none';
+      card.style.willChange = 'transform';
+      return {
+        card,
+        center: card.offsetLeft + card.offsetWidth / 2,
+        width: card.offsetWidth || 1,
+        viewCenterOffset
+      };
+    });
   };
 
-  requestAnimationFrame(() => centerOnCard(originalCards[0], true));
+  const centerOnCard = (targetCard) => {
+    const item = metrics.find((m) => m.card === targetCard);
+    if (!item) return;
+    const prevBehavior = grid.style.scrollBehavior;
+    grid.style.scrollBehavior = 'auto';
+    grid.scrollLeft = item.center - item.viewCenterOffset;
+    grid.style.scrollBehavior = prevBehavior;
+  };
 
-  const updateTransforms = () => {
+  let rafId = null;
+  const applyTransforms = () => {
+    rafId = null;
     if (window.innerWidth > 768) {
-      allCards.forEach((card) => {
+      metrics.forEach(({ card }) => {
         card.style.transform = '';
-        card.style.opacity = '';
       });
       return;
     }
 
-    const gridCenter = grid.scrollLeft + grid.clientWidth / 2;
-    allCards.forEach((card) => {
-      const cardCenter = card.offsetLeft + card.offsetWidth / 2;
-      const distance = (cardCenter - gridCenter) / card.offsetWidth;
-      const clamped = Math.max(-1.5, Math.min(1.5, distance));
-      const absDist = Math.abs(clamped);
-
-      const scale = Math.max(0.86, 1 - absDist * 0.12);
-      const rotateY = -clamped * 12;
-      const opacity = Math.max(0.6, 1 - absDist * 0.35);
-
-      card.style.transform = `perspective(900px) rotateY(${rotateY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
-      card.style.opacity = opacity.toFixed(2);
-    });
+    const scrollCenter = grid.scrollLeft + grid.clientWidth / 2;
+    for (let i = 0; i < metrics.length; i++) {
+      const { card, center, width } = metrics[i];
+      const dist = Math.max(-1.5, Math.min(1.5, (center - scrollCenter) / width));
+      const scale = Math.max(0.88, 1 - Math.abs(dist) * 0.1);
+      card.style.transform = `translate3d(0, 0, 0) scale(${scale.toFixed(3)})`;
+    }
   };
 
-  let snapTimer;
-  grid.addEventListener('scroll', () => {
-    updateTransforms();
-    clearTimeout(snapTimer);
-    snapTimer = setTimeout(() => {
-      const gridCenter = grid.scrollLeft + grid.clientWidth / 2;
-      const cloneDist = (el) => Math.abs((el.offsetLeft + el.offsetWidth / 2) - gridCenter);
+  const scheduleTransforms = () => {
+    if (rafId === null) {
+      rafId = requestAnimationFrame(applyTransforms);
+    }
+  };
 
-      if (cloneDist(lastClone) < lastClone.offsetWidth * 0.35) {
-        centerOnCard(originalCards[originalCards.length - 1], true);
-        updateTransforms();
-      } else if (cloneDist(firstClone) < firstClone.offsetWidth * 0.35) {
-        centerOnCard(originalCards[0], true);
-        updateTransforms();
-      }
-    }, 120);
+  const handleCloneWrap = () => {
+    if (window.innerWidth > 768) return;
+    const scrollCenter = grid.scrollLeft + grid.clientWidth / 2;
+    const lastCloneCenter = lastClone.offsetLeft + lastClone.offsetWidth / 2;
+    const firstCloneCenter = firstClone.offsetLeft + firstClone.offsetWidth / 2;
+
+    if (Math.abs(lastCloneCenter - scrollCenter) < lastClone.offsetWidth * 0.35) {
+      centerOnCard(originalCards[originalCards.length - 1]);
+      scheduleTransforms();
+    } else if (Math.abs(firstCloneCenter - scrollCenter) < firstClone.offsetWidth * 0.35) {
+      centerOnCard(originalCards[0]);
+      scheduleTransforms();
+    }
+  };
+
+  let settleTimer;
+  grid.addEventListener('scroll', () => {
+    scheduleTransforms();
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(handleCloneWrap, 90);
   }, { passive: true });
 
-  window.addEventListener('resize', updateTransforms);
-  updateTransforms();
+  if ('onscrollend' in grid) {
+    grid.addEventListener('scrollend', () => {
+      clearTimeout(settleTimer);
+      handleCloneWrap();
+    }, { passive: true });
+  }
+
+  window.addEventListener('resize', () => {
+    measure();
+    scheduleTransforms();
+  }, { passive: true });
+
+  requestAnimationFrame(() => {
+    measure();
+    centerOnCard(originalCards[0]);
+    applyTransforms();
+  });
 }
 
 // Hub & Game Card Listeners
