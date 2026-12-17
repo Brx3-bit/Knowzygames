@@ -1,20 +1,97 @@
 import { getTodayKey, getGameData, setGameData, markDailyComplete } from '../storage.js';
 import { shareResult } from '../share.js';
 
-const FALLBACK_PUZZLE = {
-  dayNumber: 1,
-  title: 'Speed Showdown',
-  metricLabel: 'Top Speed (mph)',
-  items: [
-    { id: 'fb_1', name: 'Cheetah', value: 75, displayValue: '75 mph' },
-    { id: 'fb_2', name: 'Peregrine Falcon (Dive)', value: 240, displayValue: '240 mph' },
-    { id: 'fb_3', name: 'Usain Bolt (Top Sprint)', value: 27.8, displayValue: '27.8 mph' },
-    { id: 'fb_4', name: 'Commercial Jetliner (Cruise)', value: 575, displayValue: '575 mph' },
-    { id: 'fb_5', name: 'Sailfish', value: 68, displayValue: '68 mph' },
-    { id: 'fb_6', name: 'Formula 1 Car (Top Speed)', value: 220, displayValue: '220 mph' },
-    { id: 'fb_7', name: 'Greyhound', value: 45, displayValue: '45 mph' }
-  ]
-};
+const DAILY_PACKS = [
+  {
+    title: 'Speed Showdown',
+    metricLabel: 'Top Speed (mph)',
+    items: [
+      { id: 'sp_1', name: 'Usain Bolt (Top Sprint)', value: 27.8, displayValue: '27.8 mph' },
+      { id: 'sp_2', name: 'Greyhound', value: 45, displayValue: '45 mph' },
+      { id: 'sp_3', name: 'Sailfish', value: 68, displayValue: '68 mph' },
+      { id: 'sp_4', name: 'Cheetah', value: 75, displayValue: '75 mph' },
+      { id: 'sp_5', name: 'Formula 1 Car', value: 220, displayValue: '220 mph' },
+      { id: 'sp_6', name: 'Peregrine Falcon (Dive)', value: 240, displayValue: '240 mph' },
+      { id: 'sp_7', name: 'Commercial Jetliner', value: 575, displayValue: '575 mph' }
+    ]
+  },
+  {
+    title: 'Towering Heights',
+    metricLabel: 'Height (feet)',
+    items: [
+      { id: 'ht_1', name: 'Statue of Liberty (to torch)', value: 305, displayValue: '305 ft' },
+      { id: 'ht_2', name: 'Big Ben (Elizabeth Tower)', value: 315, displayValue: '315 ft' },
+      { id: 'ht_3', name: 'Eiffel Tower', value: 1083, displayValue: '1,083 ft' },
+      { id: 'ht_4', name: 'Empire State Building (roof)', value: 1250, displayValue: '1,250 ft' },
+      { id: 'ht_5', name: 'One World Trade Center', value: 1776, displayValue: '1,776 ft' },
+      { id: 'ht_6', name: 'Shanghai Tower', value: 2073, displayValue: '2,073 ft' },
+      { id: 'ht_7', name: 'Burj Khalifa', value: 2717, displayValue: '2,717 ft' }
+    ]
+  },
+  {
+    title: 'Heavyweights',
+    metricLabel: 'Average Weight (lbs)',
+    items: [
+      { id: 'wt_1', name: 'Emperor Penguin', value: 65, displayValue: '65 lbs' },
+      { id: 'wt_2', name: 'Adult Lioness', value: 280, displayValue: '280 lbs' },
+      { id: 'wt_3', name: 'Bottlenose Dolphin', value: 500, displayValue: '500 lbs' },
+      { id: 'wt_4', name: 'Grand Piano', value: 950, displayValue: '950 lbs' },
+      { id: 'wt_5', name: 'Polar Bear (Male)', value: 1100, displayValue: '1,100 lbs' },
+      { id: 'wt_6', name: 'Hippopotamus', value: 3300, displayValue: '3,300 lbs' },
+      { id: 'wt_7', name: 'African Bush Elephant', value: 13000, displayValue: '13,000 lbs' }
+    ]
+  },
+  {
+    title: 'Longevity Lineup',
+    metricLabel: 'Typical Lifespan (years)',
+    items: [
+      { id: 'lf_1', name: 'House Mouse', value: 2, displayValue: '2 yrs' },
+      { id: 'lf_2', name: 'Honeybee Worker', value: 0.15, displayValue: '~6 weeks' },
+      { id: 'lf_3', name: 'Golden Retriever', value: 11, displayValue: '11 yrs' },
+      { id: 'lf_4', name: 'African Grey Parrot', value: 45, displayValue: '45 yrs' },
+      { id: 'lf_5', name: 'Bowhead Whale', value: 150, displayValue: '150 yrs' },
+      { id: 'lf_6', name: 'Galápagos Giant Tortoise', value: 120, displayValue: '120 yrs' },
+      { id: 'lf_7', name: 'Ocean Quahog Clam', value: 300, displayValue: '300+ yrs' }
+    ]
+  }
+];
+
+function hashDate(dateKey) {
+  let h = 2166136261;
+  for (let i = 0; i < dateKey.length; i++) {
+    h ^= dateKey.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return Math.abs(h >>> 0);
+}
+
+function getDayNumber(dateKey) {
+  const epoch = Date.UTC(2024, 7, 8);
+  const [y, m, d] = dateKey.split('-').map(Number);
+  const current = Date.UTC(y, m - 1, d);
+  return Math.max(1, Math.floor((current - epoch) / 86400000) + 1);
+}
+
+function buildDailyFallbackPuzzle(dateKey) {
+  const seed = hashDate(`overunder:${dateKey}`);
+  const pack = DAILY_PACKS[seed % DAILY_PACKS.length];
+  const pool = [...pack.items];
+  let rng = seed;
+  const ordered = [];
+  while (pool.length > 0) {
+    rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0;
+    const idx = rng % pool.length;
+    ordered.push(pool[idx]);
+    pool.splice(idx, 1);
+  }
+  return {
+    dayNumber: getDayNumber(dateKey),
+    dateKey,
+    title: pack.title,
+    metricLabel: pack.metricLabel,
+    items: ordered
+  };
+}
 
 function getYesterdayKey(todayKey) {
   const [y, m, d] = todayKey.split('-').map(Number);
@@ -67,7 +144,7 @@ export async function mount(container, { onExit, onToast, onDailyComplete }) {
       }
       puzzle = data;
     } catch {
-      puzzle = { ...FALLBACK_PUZZLE, dateKey: targetDateKey };
+      puzzle = buildDailyFallbackPuzzle(targetDateKey);
     }
 
     const totalRounds = puzzle.items.length - 1;
@@ -88,6 +165,7 @@ export async function mount(container, { onExit, onToast, onDailyComplete }) {
     if (state.status !== 'playing') return;
     const baseItem = puzzle.items[state.roundIndex];
     const nextItem = puzzle.items[state.roundIndex + 1];
+    const maxRounds = puzzle.items.length - 1;
 
     const isHigher = nextItem.value >= baseItem.value;
     const isLower = nextItem.value <= baseItem.value;
@@ -102,7 +180,7 @@ export async function mount(container, { onExit, onToast, onDailyComplete }) {
         if (onDailyComplete) onDailyComplete();
       }
       if (onToast) onToast(`Oof! ${nextItem.name} is ${nextItem.displayValue}`);
-    } else if (state.roundIndex + 1 >= puzzle.items.length - 1) {
+    } else if (state.roundIndex + 1 >= maxRounds) {
       state.roundIndex += 1;
       state.status = 'won';
       if (activeDateKey === todayKey) {
@@ -110,7 +188,7 @@ export async function mount(container, { onExit, onToast, onDailyComplete }) {
         if (onDailyComplete) onDailyComplete();
       }
       launchConfettiBurst();
-      if (onToast) onToast('🎉 Clean sweep! All 6 nailed!');
+      if (onToast) onToast(`🎉 Clean sweep! All ${maxRounds} nailed!`);
     } else {
       state.roundIndex += 1;
       if (onToast) onToast(`✅ ${nextItem.displayValue} — keep rolling!`);
@@ -172,7 +250,7 @@ export async function mount(container, { onExit, onToast, onDailyComplete }) {
         ` : `
           <div class="cs-prompt-card">
             <div class="cs-prompt-title">
-              ${state.status === 'won' ? '🏆 You cleared all 6 rounds!' : `💥 Missed on "${challengerItem.name}" (${challengerItem.displayValue})`}
+              ${state.status === 'won' ? `🏆 You cleared all ${maxRounds} rounds!` : `💥 Missed on "${challengerItem.name}" (${challengerItem.displayValue})`}
             </div>
             <div class="cs-instructions" style="margin-bottom:14px;">
               You finished with <strong>${state.picks.filter((p) => p.correct).length} / ${maxRounds}</strong> correct calls.
