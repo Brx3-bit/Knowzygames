@@ -274,7 +274,9 @@ body {
 }
 
 .status-dot.completed {
-  background: var(--mint);
+  width: 18px;
+  height: 18px;
+  border-width: 2.5px;
 }
 
 .card-title-row {
