@@ -266,17 +266,22 @@ body {
 }
 
 .status-dot {
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
-  background: var(--surface);
-  border: 2px solid var(--border);
+  border: 2px solid var(--border-color, #111111);
+  background: transparent;
+  display: inline-block;
+  flex-shrink: 0;
 }
 
 .status-dot.completed {
   width: 18px;
   height: 18px;
   border-width: 2.5px;
+  background: var(--mint, #06D6A0) !important;
+  border-color: var(--border-color, #111111) !important;
+  border-radius: 50% !important;
 }
 
 .card-title-row {
