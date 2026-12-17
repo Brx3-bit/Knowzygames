@@ -826,3 +826,38 @@ body {
   color: var(--accent);
   font-weight: 700;
 }
+
+/* Mobile Swipeable Peeking Carousel */
+@media (max-width: 768px) {
+  .game-grid {
+    display: flex !important;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 14px;
+    overflow-x: auto;
+    overflow-y: visible;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+
+    /* Side padding lets the first & last cards center while peeking neighbors */
+    padding: 16px 12vw 24px;
+    margin: 0 -16px; /* Bleed edge-to-edge past container padding if needed */
+
+    /* Hide scrollbars cleanly */
+    scrollbar-width: none;
+  }
+
+  .game-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .game-grid .game-card {
+    flex: 0 0 76vw;
+    max-width: 340px;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+    transform-origin: center center;
+  }
+}
