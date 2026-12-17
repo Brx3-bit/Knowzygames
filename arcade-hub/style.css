@@ -834,6 +834,93 @@ body {
   font-weight: 700;
 }
 
+/* Desktop Single-Viewport Fit */
+@media (min-width: 769px) {
+  #app-container {
+    padding: 16px 18px 14px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #hub-view:not(.hidden) {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .hub-header {
+    margin-bottom: 14px;
+  }
+
+  .hub-eyebrow {
+    margin-bottom: 8px;
+    padding: 3px 11px;
+  }
+
+  .hub-header h1 {
+    font-size: 2.05rem;
+    margin-bottom: 4px;
+  }
+
+  .hub-header p {
+    font-size: 0.92rem;
+    line-height: 1.35;
+  }
+
+  .game-grid {
+    gap: 14px;
+  }
+
+  .game-card {
+    padding: 15px 18px;
+    gap: 9px;
+    border-radius: 16px;
+  }
+
+  .game-card h2 {
+    font-size: 1.24rem;
+  }
+
+  .game-card p {
+    font-size: 0.87rem;
+    line-height: 1.35;
+  }
+
+  .game-glyph {
+    width: 34px;
+    height: 34px;
+    font-size: 0.98rem;
+  }
+
+  .play-btn {
+    padding: 9px 14px;
+    border-radius: 11px;
+    font-size: 0.88rem;
+  }
+
+  .site-footer {
+    padding: 11px 18px 13px;
+  }
+
+  .footer-inner {
+    gap: 5px;
+  }
+
+  .footer-promo-link {
+    padding: 4px 11px;
+    font-size: 0.8rem;
+  }
+
+  .footer-link-btn {
+    font-size: 0.82rem;
+  }
+
+  .footer-copy {
+    font-size: 0.74rem;
+  }
+}
+
 /* Mobile Swipeable Peeking Carousel */
 @media (max-width: 768px) {
   .game-grid {
