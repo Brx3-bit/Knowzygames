@@ -1,7 +1,7 @@
 import { getTodayKey, getGameData, setGameData, markDailyComplete } from '../storage.js';
 import { shareResult } from '../share.js';
 
-const MAX_ERRORS = 3;
+const MAX_ERRORS = 4;
 const PAIR_COUNT = 6; // 6 pairs = 12 cards (4x3 grid). Set to 8 for a 4x4 grid (16 cards).
 
 const ICON_POOL = [
